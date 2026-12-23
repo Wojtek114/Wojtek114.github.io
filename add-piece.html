@@ -48,6 +48,8 @@
     <input id="dark" placeholder="low-tide-dark.jpg">
   </label>
 
+  <label style="font-weight:400"><input type="checkbox" id="pair" style="width:auto"> Show side by side with the <b>next</b> piece (tiny gap, own row)</label>
+
   <pre id="out"></pre>
   <button id="copy" type="button">Copy</button>
   <span id="msg"></span>
@@ -65,6 +67,7 @@
     if (v.year.trim()) lines.push("    year: " + (/^\d+$/.test(v.year.trim()) ? v.year.trim() : q(v.year)) + ",");
     if (v.medium.trim()) lines.push("    medium: " + q(v.medium) + ",");
     if (v.blurb.trim()) lines.push("    blurb: " + q(v.blurb.replace(/\s+/g, " ")) + ",");
+    if ($("pair").checked) lines.push("    pair: true,");
     lines.push("    img: " + q(path(v.img || "your-image.jpg")) + ",");
     if (v.uv.trim()) lines.push("    imgBlacklight: " + q(path(v.uv)) + ",");
     if (v.dark.trim()) lines.push("    imgNoLight: " + q(path(v.dark)) + ",");
@@ -73,6 +76,7 @@
   }
 
   ids.forEach((i) => $(i).addEventListener("input", build));
+  $("pair").addEventListener("change", build);
   $("copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("out").textContent);

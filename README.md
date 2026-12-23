@@ -52,3 +52,13 @@ GitHub Pages updates within a minute or two.
 - **"image not found" on a card:** the file name in `img` doesn't match the
   file in `images/` (check spelling and capitals).
 - Keep large photos under about 1 MB (resize to ~1600px wide) so the site loads fast.
+
+## Shapes and side-by-side pieces
+
+- **Any shape works.** Wide, tall and square photos all show at about the same
+  height, and each card matches its photo's shape. No cropping needed.
+- **Two pieces next to each other:** add `pair: true,` to the first of the two
+  pieces. It and the piece right after it share one row with a tiny gap. The
+  `add-piece.html` form has a checkbox for this.
+- To make everything bigger or smaller, change `--row-h` (normal pieces) and
+  `--pair-h` (pairs) near the top of the `.gallery` block in `style.css`.

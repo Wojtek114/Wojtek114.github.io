@@ -12,8 +12,13 @@
    TO CHANGE A CAPTION -> edit the text between the quotes.
 
    Only "img" and "title" are required. Everything else is optional.
+   Any shape works: wide, tall or square. Cards size themselves to the
+   photo, so no cropping or resizing needed.
 
    Optional extras:
+     pair : true     show this piece side by side with the NEXT piece,
+                     on its own row, with almost no gap between them.
+                     (Put it on the first of the two.)
      imgBlacklight : "images/low-tide-uv.jpg"    photo under UV light
      imgNoLight    : "images/low-tide-dark.jpg"  photo with lights off
    (If you skip these, the site fakes the effect with a filter.)
@@ -56,6 +61,7 @@ const ARTWORKS = [
   },
   {
     title: "Signal",
+    pair: true,
     year: 2025,
     medium: "UV-reactive ink on canvas",
     blurb: "Barely visible in daylight; this one is built for the dark.",
