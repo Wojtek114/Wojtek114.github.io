@@ -328,3 +328,18 @@ html[data-mode="nolight"] .artwork::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+.artwork.missing-image::before {
+  content: "image not found";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}

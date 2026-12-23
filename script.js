@@ -1,66 +1,5 @@
-/* -------------------------------------------------------
-   YOUR ARTWORK GOES HERE
-   -------------------------------------------------------
-   Add one object per piece. Fields:
+/* Site logic. To add or change artwork, edit artworks.js instead. */
 
-   title        - name of the piece
-   year         - string or number
-   medium       - e.g. "Acrylic on canvas"
-   blurb        - short description shown on hover
-   img          - path to the "regular light" photo (required)
-   imgBlacklight- path to a photo taken under UV/blacklight
-                  (optional — leave it out and a UV-style
-                  filter will be simulated on the regular image)
-   imgNoLight   - path to a photo taken with the lights off,
-                  e.g. of glow-in-the-dark paint (optional —
-                  leave it out and a dark/glow filter will be
-                  simulated instead)
-------------------------------------------------------- */
-
-const ARTWORKS = [
-  {
-    title: "Low Tide",
-    year: 2024,
-    medium: "Acrylic and UV pigment on canvas",
-    blurb: "Layers built up over a week, left to dry between each pour.",
-    img: "images/piece-01.svg",
-  },
-  {
-    title: "Static Field",
-    year: 2023,
-    medium: "Ink and phosphorescent paint on panel",
-    blurb: "The stripes only align when you stand off to one side.",
-    img: "images/piece-04.svg",
-  },
-  {
-    title: "Understory",
-    year: 2024,
-    medium: "Acrylic on canvas",
-    blurb: "Painted from a photo taken on a hike outside Bastrop.",
-    img: "images/piece-02.svg",
-  },
-  {
-    title: "Warm Front",
-    year: 2022,
-    medium: "Oil on wood panel",
-    blurb: "Part of a series about Texas summers.",
-    img: "images/piece-05.svg",
-  },
-  {
-    title: "Signal",
-    year: 2025,
-    medium: "UV-reactive ink on canvas",
-    blurb: "Barely visible in daylight; this one is built for the dark.",
-    img: "images/piece-06.svg",
-  },
-  {
-    title: "After Hours",
-    year: 2023,
-    medium: "Acrylic and glow pigment on canvas",
-    blurb: "The circles are hand-mixed to glow at slightly different rates.",
-    img: "images/piece-03.svg",
-  },
-];
 
 const MODE_CAPTIONS = {
   regular: "Viewing under regular gallery light.",
@@ -74,29 +13,45 @@ const MODE_CAPTIONS = {
 
 const galleryEl = document.getElementById("gallery");
 
+function esc(text) {
+  const d = document.createElement("div");
+  d.textContent = text == null ? "" : String(text);
+  return d.innerHTML;
+}
+
 function renderGallery() {
   galleryEl.innerHTML = "";
 
+  if (typeof ARTWORKS === "undefined" || !ARTWORKS.length) {
+    galleryEl.innerHTML = '<p class="empty">No artwork yet. Add pieces in artworks.js.</p>';
+    return;
+  }
+
   ARTWORKS.forEach((piece) => {
+    if (!piece.img) return;
+
     const card = document.createElement("figure");
     card.className = "artwork";
     card.tabIndex = 0;
 
+    const title = piece.title || "Untitled";
     const img = document.createElement("img");
     img.src = piece.img;
-    img.alt = `${piece.title}, ${piece.medium}`;
+    img.loading = "lazy";
+    img.alt = [title, piece.medium].filter(Boolean).join(", ");
     img.dataset.imgRegular = piece.img;
     if (piece.imgBlacklight) img.dataset.imgBlacklight = piece.imgBlacklight;
     if (piece.imgNoLight) img.dataset.imgNolight = piece.imgNoLight;
+    img.addEventListener("error", () => card.classList.add("missing-image"));
     card.appendChild(img);
 
+    const meta = [piece.medium, piece.year].filter(Boolean).map(esc).join(" &middot; ");
     const caption = document.createElement("figcaption");
     caption.className = "artwork-caption";
-    caption.innerHTML = `
-      <h2>${piece.title}</h2>
-      <p class="meta">${piece.medium} &middot; ${piece.year}</p>
-      <p class="blurb">${piece.blurb}</p>
-    `;
+    caption.innerHTML =
+      `<h2>${esc(title)}</h2>` +
+      (meta ? `<p class="meta">${meta}</p>` : "") +
+      (piece.blurb ? `<p class="blurb">${esc(piece.blurb)}</p>` : "");
     card.appendChild(caption);
 
     galleryEl.appendChild(card);
@@ -159,3 +114,6 @@ rockers.forEach((btn) => {
 
 renderGallery();
 setMode("regular");
+
+const yearEl = document.getElementById("year");
+if (yearEl) yearEl.textContent = new Date().getFullYear();
