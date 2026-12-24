@@ -74,4 +74,11 @@ const ARTWORKS = [
     blurb: "Text for piece 6",
     img: "images/piece-03.svg",
   },
+  {
+    title: "Motorhead",
+    year: 2000,
+    medium: "Web",
+    blurb: "Test Piece",
+    img: "images/images.jpg",
+  },
 ];
