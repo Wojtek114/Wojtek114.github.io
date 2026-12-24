@@ -6,11 +6,15 @@
 <title>Add a piece</title>
 <meta name="robots" content="noindex">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; color: #17161A; background: #F4F2EC; line-height: 1.5; }
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #17161A; background: #F4F2EC; line-height: 1.5; }
   h1 { margin-bottom: 4px; }
   label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
   small { font-weight: 400; color: #6B6659; }
-  input, textarea { width: 100%; padding: 8px; font: inherit; border: 1px solid #CFC9BA; border-radius: 6px; box-sizing: border-box; }
+  input[type=text], textarea { width: 100%; padding: 8px; font: inherit; border: 1px solid #CFC9BA; border-radius: 6px; box-sizing: border-box; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .two > div > span { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
+  .two label { margin-top: 4px; font-weight: 400; font-size: 12px; color: #6B6659; }
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; font-weight: 700; font-size: 13px; letter-spacing: .08em; color: #34407A; }
   button { margin-top: 18px; padding: 10px 16px; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: #34407A; color: #fff; cursor: pointer; }
   pre { background: #17161A; color: #ECE3FF; padding: 14px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; }
   .steps li { margin-bottom: 6px; }
@@ -22,61 +26,83 @@
 
   <ol class="steps">
     <li>Put your photo in the <code>images</code> folder.</li>
-    <li>Fill in the form below.</li>
+    <li>Fill in the form below. Polish is optional: leave it blank and English shows instead.</li>
     <li>Click <b>Copy</b>, open <code>artworks.js</code>, and paste before the final <code>];</code></li>
   </ol>
 
-  <label>Title
-    <input id="title" placeholder="Low Tide">
-  </label>
   <label>Image file name <small>(the file you put in images/, e.g. low-tide.jpg)</small>
-    <input id="img" placeholder="low-tide.jpg">
+    <input type="text" id="img" placeholder="low-tide.jpg">
   </label>
-  <label>Medium <small>(optional)</small>
-    <input id="medium" placeholder="Acrylic on canvas">
-  </label>
-  <label>Year <small>(optional)</small>
-    <input id="year" placeholder="2025">
-  </label>
-  <label>Caption <small>(optional)</small>
-    <textarea id="blurb" rows="3" placeholder="A sentence or two about the piece."></textarea>
-  </label>
-  <label>Blacklight photo file name <small>(optional)</small>
-    <input id="uv" placeholder="low-tide-uv.jpg">
-  </label>
-  <label>Lights-off photo file name <small>(optional)</small>
-    <input id="dark" placeholder="low-tide-dark.jpg">
+  <label>Year <small>(optional, same in both languages)</small>
+    <input type="text" id="year" placeholder="2025">
   </label>
 
-  <label style="font-weight:400"><input type="checkbox" id="pair" style="width:auto"> Show side by side with the <b>next</b> piece (tiny gap, own row)</label>
+  <div class="head"><div>ENGLISH</div><div>POLSKI</div></div>
+
+  <div class="two">
+    <div><span>Title</span><input type="text" id="title_en" placeholder="Low Tide"></div>
+    <div><span>&nbsp;</span><input type="text" id="title_pl" placeholder="Tytuł"></div>
+  </div>
+  <div class="two">
+    <div><span>Medium <small>(optional)</small></span><input type="text" id="medium_en" placeholder="Acrylic on canvas"></div>
+    <div><span>&nbsp;</span><input type="text" id="medium_pl" placeholder="Akryl na płótnie"></div>
+  </div>
+  <div class="two">
+    <div><span>Caption <small>(optional)</small></span><textarea id="blurb_en" rows="3" placeholder="A sentence or two about the piece."></textarea></div>
+    <div><span>&nbsp;</span><textarea id="blurb_pl" rows="3" placeholder="Zdanie lub dwa o obrazie."></textarea></div>
+  </div>
+
+  <label>Blacklight photo file name <small>(optional)</small>
+    <input type="text" id="uv" placeholder="low-tide-uv.jpg">
+  </label>
+  <label>Lights-off photo file name <small>(optional)</small>
+    <input type="text" id="dark" placeholder="low-tide-dark.jpg">
+  </label>
+
+  <label style="font-weight:400"><input type="checkbox" id="pair"> Show side by side with the <b>next</b> piece (tiny gap, own row)</label>
 
   <pre id="out"></pre>
   <button id="copy" type="button">Copy</button>
   <span id="msg"></span>
 
 <script>
-  const ids = ["title", "img", "medium", "year", "blurb", "uv", "dark"];
   const $ = (id) => document.getElementById(id);
   const q = (s) => JSON.stringify(s.trim());
   const path = (f) => (f.includes("/") ? f.trim() : "images/" + f.trim());
+  const flat = (s) => s.replace(/\s+/g, " ");
+
+  // One value, or both languages: plain text if only English (or only one) is filled,
+  // { en: "...", pl: "..." } if both are.
+  function field(name, label, indent, fallback) {
+    const en = flat($(name + "_en").value).trim();
+    const pl = flat($(name + "_pl").value).trim();
+    if (!en && !pl) return fallback ? [indent + label + ": " + q(fallback) + ","] : [];
+    if (en && !pl) return [indent + label + ": " + q(en) + ","];
+    if (!en && pl) return [indent + label + ": { pl: " + q(pl) + " },"];
+    return [indent + label + ": { en: " + q(en) + ", pl: " + q(pl) + " },"];
+  }
 
   function build() {
-    const v = Object.fromEntries(ids.map((i) => [i, $(i).value]));
+    const i = "    ";
     const lines = ["  {"];
-    lines.push("    title: " + q(v.title || "Untitled") + ",");
-    if (v.year.trim()) lines.push("    year: " + (/^\d+$/.test(v.year.trim()) ? v.year.trim() : q(v.year)) + ",");
-    if (v.medium.trim()) lines.push("    medium: " + q(v.medium) + ",");
-    if (v.blurb.trim()) lines.push("    blurb: " + q(v.blurb.replace(/\s+/g, " ")) + ",");
-    if ($("pair").checked) lines.push("    pair: true,");
-    lines.push("    img: " + q(path(v.img || "your-image.jpg")) + ",");
-    if (v.uv.trim()) lines.push("    imgBlacklight: " + q(path(v.uv)) + ",");
-    if (v.dark.trim()) lines.push("    imgNoLight: " + q(path(v.dark)) + ",");
+    lines.push(...field("title", "title", i, "Untitled"));
+    const year = $("year").value.trim();
+    if (year) lines.push(i + "year: " + (/^\d+$/.test(year) ? year : q(year)) + ",");
+    lines.push(...field("medium", "medium", i));
+    lines.push(...field("blurb", "blurb", i));
+    if ($("pair").checked) lines.push(i + "pair: true,");
+    lines.push(i + "img: " + q(path($("img").value || "your-image.jpg")) + ",");
+    if ($("uv").value.trim()) lines.push(i + "imgBlacklight: " + q(path($("uv").value)) + ",");
+    if ($("dark").value.trim()) lines.push(i + "imgNoLight: " + q(path($("dark").value)) + ",");
     lines.push("  },");
     $("out").textContent = lines.join("\n");
   }
 
-  ids.forEach((i) => $(i).addEventListener("input", build));
-  $("pair").addEventListener("change", build);
+  document.querySelectorAll("input, textarea").forEach((e) => {
+    e.addEventListener("input", build);
+    e.addEventListener("change", build);
+  });
+
   $("copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("out").textContent);

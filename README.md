@@ -62,3 +62,17 @@ GitHub Pages updates within a minute or two.
   `add-piece.html` form has a checkbox for this.
 - To make everything bigger or smaller, change `--row-h` (normal pieces) and
   `--pair-h` (pairs) near the top of the `.gallery` block in `style.css`.
+
+## English / Polish
+
+- The **EN / PL slider** at the top right switches the whole site. The choice is remembered.
+- **Artwork text:** in `artworks.js`, write `title: { en: "Low Tide", pl: "Odpływ" },`
+  (same for `medium` and `blurb`). Plain text like `title: "Low Tide",` also works and
+  shows in both languages. `add-piece.html` has English and Polish boxes for this.
+- **Site wording** (tagline, Daylight/Blacklight/No Light, captions): edit `site-text.js`.
+  Leave a Polish line as `""` and the English shows instead, so it is safe to translate gradually.
+
+## Centering
+
+Each row of pictures is centered. A lone picture on the last row sits in the middle,
+and when you add another it joins it and the pair is centered together.

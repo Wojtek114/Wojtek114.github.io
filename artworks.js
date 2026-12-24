@@ -12,6 +12,14 @@
    TO CHANGE A CAPTION -> edit the text between the quotes.
 
    Only "img" and "title" are required. Everything else is optional.
+
+   TWO LANGUAGES (English / Polish)
+   title, medium and blurb can be plain text OR both languages:
+       title: "Low Tide",                                  (same in both)
+       title: { en: "Low Tide", pl: "Odpływ" },             (one per language)
+   If a Polish version is missing, the English one is shown.
+   (The form in add-piece.html has English + Polish boxes.)
+
    Any shape works: wide, tall or square. Cards size themselves to the
    photo, so no cropping or resizing needed.
 

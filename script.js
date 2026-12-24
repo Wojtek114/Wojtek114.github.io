@@ -1,11 +1,64 @@
 /* Site logic. To add or change artwork, edit artworks.js instead. */
 
 
-const MODE_CAPTIONS = {
-  regular: "Viewing under regular gallery light.",
-  blacklight: "Viewing under blacklight — UV-reactive pigments are lit up.",
-  nolight: "Viewing with the lights off — only glow-in-the-dark paint shows.",
-};
+/* -------------------------------------------------------
+   Language (English / Polish)
+------------------------------------------------------- */
+
+const LANGS = ["en", "pl"];
+let currentLang = "en";
+
+try {
+  const saved = localStorage.getItem("lang");
+  if (LANGS.includes(saved)) currentLang = saved;
+} catch (e) { /* storage blocked: just use English */ }
+
+// Text on the page itself (from site-text.js). Falls back to English if blank.
+function ui(key) {
+  const own = SITE_TEXT[currentLang] && SITE_TEXT[currentLang][key];
+  return own || SITE_TEXT.en[key] || "";
+}
+
+// Artwork text from artworks.js. A field can be plain text, or
+// { en: "...", pl: "..." }. Falls back to English, then to anything filled in.
+function tr(value) {
+  if (value == null) return "";
+  if (typeof value !== "object") return String(value);
+  return value[currentLang] || value.en || Object.values(value).find(Boolean) || "";
+}
+
+function applyLanguageToPage() {
+  document.documentElement.lang = currentLang;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = ui(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", ui(el.dataset.i18nAria));
+  });
+
+  const toggle = document.querySelector(".lang-toggle");
+  toggle.setAttribute("aria-checked", String(currentLang === "pl"));
+  document.querySelectorAll(".lang-opt").forEach((b) => {
+    b.classList.toggle("active", b.dataset.lang === currentLang);
+  });
+}
+
+function setLang(lang) {
+  if (!LANGS.includes(lang)) return;
+  currentLang = lang;
+  try { localStorage.setItem("lang", lang); } catch (e) { /* ignore */ }
+  applyLanguageToPage();
+  setMode(currentMode);   // refreshes the lighting caption
+  renderGallery();        // refreshes artwork captions
+}
+
+document.querySelectorAll(".lang-opt").forEach((b) => {
+  b.addEventListener("click", () => setLang(b.dataset.lang));
+});
+document.querySelector(".lang-toggle").addEventListener("click", () => {
+  setLang(currentLang === "en" ? "pl" : "en");
+});
 
 /* -------------------------------------------------------
    Render the gallery
@@ -25,11 +78,13 @@ function buildCard(piece, onRatio) {
   card.tabIndex = 0;
   card.style.setProperty("--r", "0.8");
 
-  const title = piece.title || "Untitled";
+  const title = tr(piece.title) || "Untitled";
+  const medium = tr(piece.medium);
+  const blurb = tr(piece.blurb);
   const img = document.createElement("img");
   img.src = piece.img;
   img.decoding = "async";
-  img.alt = [title, piece.medium].filter(Boolean).join(", ");
+  img.alt = [title, medium].filter(Boolean).join(", ");
   img.dataset.imgRegular = piece.img;
   if (piece.imgBlacklight) img.dataset.imgBlacklight = piece.imgBlacklight;
   if (piece.imgNoLight) img.dataset.imgNolight = piece.imgNoLight;
@@ -46,13 +101,13 @@ function buildCard(piece, onRatio) {
   card.appendChild(img);
   if (img.complete) useRatio();
 
-  const meta = [piece.medium, piece.year].filter(Boolean).map(esc).join(" &middot; ");
+  const meta = [medium, piece.year].filter(Boolean).map(esc).join(" &middot; ");
   const caption = document.createElement("figcaption");
   caption.className = "artwork-caption";
   caption.innerHTML =
     `<h2>${esc(title)}</h2>` +
     (meta ? `<p class="meta">${meta}</p>` : "") +
-    (piece.blurb ? `<p class="blurb">${esc(piece.blurb)}</p>` : "");
+    (blurb ? `<p class="blurb">${esc(blurb)}</p>` : "");
   card.appendChild(caption);
   return card;
 }
@@ -61,7 +116,7 @@ function renderGallery() {
   galleryEl.innerHTML = "";
 
   if (typeof ARTWORKS === "undefined" || !ARTWORKS.length) {
-    galleryEl.innerHTML = '<p class="empty">No artwork yet. Add pieces in artworks.js.</p>';
+    galleryEl.innerHTML = `<p class="empty">${esc(ui("empty"))}</p>`;
     return;
   }
 
@@ -128,7 +183,7 @@ function applyModeToImages(mode) {
 function setMode(mode) {
   currentMode = mode;
   document.documentElement.setAttribute("data-mode", mode);
-  modeCaptionEl.textContent = MODE_CAPTIONS[mode];
+  modeCaptionEl.textContent = ui("caption_" + mode);
 
   rockers.forEach((btn) => {
     const active = btn.dataset.mode === mode;
@@ -146,6 +201,7 @@ rockers.forEach((btn) => {
    Init
 ------------------------------------------------------- */
 
+applyLanguageToPage();
 renderGallery();
 setMode("regular");
 

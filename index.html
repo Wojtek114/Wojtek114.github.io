@@ -11,24 +11,32 @@
 </head>
 <body>
 
+  <div class="topbar">
+    <div class="lang-switch" role="group" data-i18n-aria="languageLabel" aria-label="Language">
+      <button class="lang-opt" type="button" data-lang="en">EN</button>
+      <button class="lang-toggle" type="button" role="switch" aria-checked="false" aria-label="English / Polski"><span class="knob"></span></button>
+      <button class="lang-opt" type="button" data-lang="pl">PL</button>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="header-text">
       <h1 class="artist-name">Adam Brzostowski<span class="dot">.</span></h1>
-      <p class="tagline">Paintings.</p>
+      <p class="tagline" data-i18n="tagline">Paintings.</p>
     </div>
 
-    <div class="switch-plate" role="radiogroup" aria-label="regular">
+    <div class="switch-plate" role="radiogroup" aria-label="Gallery lighting" data-i18n-aria="lightingLabel">
       <button class="rocker" data-mode="regular" role="radio" aria-checked="true">
         <span class="led"></span>
-        <span class="rocker-label">Daylight</span>
+        <span class="rocker-label" data-i18n="daylight">Daylight</span>
       </button>
       <button class="rocker" data-mode="blacklight" role="radio" aria-checked="false">
         <span class="led"></span>
-        <span class="rocker-label">Blacklight</span>
+        <span class="rocker-label" data-i18n="blacklight">Blacklight</span>
       </button>
       <button class="rocker" data-mode="nolight" role="radio" aria-checked="false">
         <span class="led"></span>
-        <span class="rocker-label">No Light</span>
+        <span class="rocker-label" data-i18n="nolight">No Light</span>
       </button>
     </div>
   </header>
@@ -43,6 +51,7 @@
     <p>&copy; <span id="year"></span> Adam Brzostowski</p>
   </footer>
 
+  <script src="site-text.js"></script>
   <script src="artworks.js"></script>
   <script src="script.js"></script>
 </body>
