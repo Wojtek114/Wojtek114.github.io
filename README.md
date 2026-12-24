@@ -1,4 +1,4 @@
-# Nocturne — Art Portfolio
+# Adam Brzostowski — Art Portfolio
 
 A single-page art portfolio with a three-way lighting switch (Daylight /
 Blacklight / No Light). Hovering an artwork shows its title, medium and caption.
